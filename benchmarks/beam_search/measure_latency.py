@@ -19,6 +19,16 @@ from types import ModuleType
 from typing import Any
 
 
+def _json_object(value: str) -> dict[str, Any]:
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError as exc:
+        raise argparse.ArgumentTypeError(f"invalid JSON: {exc.msg}") from exc
+    if not isinstance(parsed, dict):
+        raise argparse.ArgumentTypeError("must be a JSON object")
+    return parsed
+
+
 def _load_sid_validator() -> ModuleType:
     root = os.environ.get("V1_PERF_REPO_ROOT")
     if root is None:
@@ -353,6 +363,12 @@ def run_offline(args: argparse.Namespace, prompt: str, result: dict[str, Any]) -
         engine_args.update(gr=gr, attention_config={"backend": "CUSTOM"})
     if args.revision:
         engine_args["revision"] = args.revision
+    if args.quantization is not None:
+        engine_args["quantization"] = args.quantization
+        result["quantization"] = args.quantization
+    if args.quantization_config is not None:
+        engine_args["quantization_config"] = args.quantization_config
+        result["quantization_config"] = args.quantization_config
     params = BeamSearchParams(
         beam_width=args.beam_width,
         max_tokens=args.generated_steps + 2,
@@ -494,6 +510,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.7)
     parser.add_argument("--request-timeout", type=float, default=180)
     parser.add_argument("--port", type=int, default=7001)
+    parser.add_argument("--quantization", help="Offline only: native vLLM quantization method")
+    parser.add_argument(
+        "--quantization-config",
+        type=_json_object,
+        help="Offline only: native vLLM quantization_config JSON object",
+    )
     parser.add_argument(
         "--prefill-grid",
         "--ab-prefill-grid",
@@ -507,6 +529,8 @@ def parse_args() -> argparse.Namespace:
         help="Use schema-v1 startup for an offline A/B pass",
     )
     args = parser.parse_args()
+    if (args.quantization is not None or args.quantization_config is not None) and args.mode != "offline":
+        parser.error("--quantization and --quantization-config require offline mode")
     if args.ab_legacy_config and (not args.ab_prefill_grid or args.mode == "online"):
         parser.error("--ab-legacy-config requires an offline A/B pass")
     if (

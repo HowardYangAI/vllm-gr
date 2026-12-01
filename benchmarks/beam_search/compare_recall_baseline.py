@@ -221,6 +221,13 @@ def _task_result(run_dir, task, device):
             "seed",
         )
     }
+    # Quantized measurements remain comparable to the unquantized calibration
+    # only after the runtime policy fields below are checked separately.
+    policy.update(
+        (key, metrics["engine_config"][key])
+        for key in ("quantization", "quantization_config")
+        if key in metrics["engine_config"]
+    )
     graph_profile = metrics.get("graph_profile")
     graph_runtime = metrics.get("graph_runtime")
     effective_budget = metrics.get("effective_max_num_batched_tokens")
@@ -339,6 +346,18 @@ def recall_floors(baseline, candidate, *, keys=IDENTITY_KEYS, prefill_bucket_gri
     graph_profile = baseline.get("graph_profile")
     if prefill_bucket_grid is not None and isinstance(graph_profile, dict):
         graph_profile = {**graph_profile, "prefill_bucket_grid": prefill_bucket_grid}
+    baseline_policy = baseline.get("engine_policy")
+    candidate_policy = candidate.get("engine_policy")
+    quantization_keys = {"quantization", "quantization_config"}
+    if not isinstance(baseline_policy, dict) or not isinstance(candidate_policy, dict):
+        raise ValueError("invalid B=4 1000-sample Recall baseline")
+    baseline_has_quantization = bool(quantization_keys & baseline_policy.keys())
+    comparable_baseline_policy = {
+        key: value for key, value in baseline_policy.items() if key not in quantization_keys
+    }
+    comparable_candidate_policy = {
+        key: value for key, value in candidate_policy.items() if key not in quantization_keys
+    }
     if (
         baseline.get("schema_version") != 1
         or baseline.get("batch_size") != 4
@@ -347,7 +366,8 @@ def recall_floors(baseline, candidate, *, keys=IDENTITY_KEYS, prefill_bucket_gri
         or baseline.get("sample_count_per_task") != 1000
         or baseline.get("execution_groups") != candidate["execution_groups"]
         or graph_profile != candidate["graph_profile"]
-        or baseline.get("engine_policy") != candidate["engine_policy"]
+        or baseline_has_quantization
+        or comparable_baseline_policy != comparable_candidate_policy
         or set(baseline.get("tasks", {})) != set(TASKS)
     ):
         raise ValueError("invalid B=4 1000-sample Recall baseline")

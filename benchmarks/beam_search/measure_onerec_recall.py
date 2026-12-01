@@ -29,11 +29,22 @@ from benchmarks.beam_search.recall_diagnostics import (
     prompt_workload_digest,
     token_digest,
 )
+
 from benchmarks.beam_search.runtime_checks_npu import (
     verify_graph_execution,
     verify_npu_workers,
 )
 from benchmarks.beam_search.sid_validation import validate_sid_tokens
+
+
+def _json_object(value: str) -> dict[str, object]:
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError as exc:
+        raise argparse.ArgumentTypeError(f"invalid JSON: {exc.msg}") from exc
+    if not isinstance(parsed, dict):
+        raise argparse.ArgumentTypeError("must be a JSON object")
+    return parsed
 
 os.environ.setdefault("USE_TF", "0")
 logger = logging.getLogger(__name__)
@@ -372,6 +383,12 @@ def parse_args():
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--model-revision", help="Immutable model snapshot commit")
     parser.add_argument("--source-commit", help="Git commit of the source archive, if used")
+    parser.add_argument("--quantization", help="Native vLLM quantization method")
+    parser.add_argument(
+        "--quantization-config",
+        type=_json_object,
+        help="Native vLLM quantization_config JSON object",
+    )
     parser.add_argument("--dataset-path", type=Path, required=True)
     parser.add_argument("--catalog-path", type=Path, required=True, help="Constraint triples JSON")
     parser.add_argument(
@@ -575,6 +592,10 @@ def main():
         "dtype": "auto",
         "seed": 0,
     }
+    # Omit unset keys so unquantized results keep the calibrated baseline policy.
+    for key in ("quantization", "quantization_config"):
+        if getattr(args, key) is not None:
+            engine_config[key] = getattr(args, key)
     logger.info("engine_config=%s", engine_config)
     if args.validate_only:
         print("Data, prompt lengths and batch plan validated; no accelerator inference started.")
