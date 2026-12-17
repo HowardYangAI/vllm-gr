@@ -529,7 +529,9 @@ def parse_args() -> argparse.Namespace:
         help="Use schema-v1 startup for an offline A/B pass",
     )
     args = parser.parse_args()
-    if (args.quantization is not None or args.quantization_config is not None) and args.mode != "offline":
+    if (
+        args.quantization is not None or args.quantization_config is not None
+    ) and args.mode != "offline":
         parser.error("--quantization and --quantization-config require offline mode")
     if args.ab_legacy_config and (not args.ab_prefill_grid or args.mode == "online"):
         parser.error("--ab-legacy-config requires an offline A/B pass")

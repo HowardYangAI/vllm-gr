@@ -8,6 +8,7 @@
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_different_benchmark_drivers": "l1",
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_different_constraint_table_contents": "l1",
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_different_prompt_tokens": "l1",
+    "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_different_quantization": "l1",
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_fewer_than_twenty_samples": "l1",
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_rejects_missing_final_pass": "l1",
     "tests/benchmarks/beam_search/test_beam_v1_performance_ab.py::test_ab_report_fails_offline_regression": "l1",

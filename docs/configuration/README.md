@@ -211,7 +211,8 @@ or the [Ascend quickstart](../getting_started/quickstart.md#ascend).
 
 ### Quantization
 
-Asynchronous scheduling accepts two native vLLM online FP8 W8A8 methods on CUDA.
+Asynchronous scheduling accepts two native vLLM online FP8 W8A8 methods on CUDA
+and supported ROCm MI3xx GPUs.
 `quantization: fp8` uses per-tensor weight scales and
 `quantization: fp8_per_channel` uses per-output-channel weight scales. Both
 require an FP16 or BF16 checkpoint and quantize activations at runtime. The LM

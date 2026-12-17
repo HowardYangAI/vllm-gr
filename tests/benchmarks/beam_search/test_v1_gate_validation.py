@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-GR project
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
 from unittest.mock import Mock
@@ -17,7 +17,9 @@ from benchmarks.beam_search.measure_onerec_recall import (
     graph_delta,
     infer_batch,
     infer_recall_task,
-    parse_args as parse_recall_args,
+)
+from benchmarks.beam_search.measure_onerec_recall import parse_args as parse_recall_args
+from benchmarks.beam_search.measure_onerec_recall import (
     recall_gr_config,
     recall_prefill_buckets,
     recall_runtime_prefill_buckets,

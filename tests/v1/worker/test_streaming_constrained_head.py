@@ -115,14 +115,17 @@ def test_prewarm_oom_rejects_publication_and_closes_candidate(
 
 
 @pytest.mark.parametrize(  # type: ignore[misc]
-    "head_dtype,batch_invariant,transformed_logits,eligible,streaming",
+    "head_dtype,batch_invariant,transformed_logits,quantization,eligible,streaming",
     [
-        (None, False, False, True, True),
-        (torch.bfloat16, False, False, True, True),
-        (torch.float16, False, False, False, False),
-        (torch.float32, False, False, False, True),
-        (torch.float32, False, True, False, False),
-        (torch.float32, True, False, False, False),
+        (None, False, False, None, True, True),
+        (torch.bfloat16, False, False, None, True, True),
+        (torch.bfloat16, False, False, "fp8", True, True),
+        (torch.bfloat16, False, False, "fp8_per_channel", True, True),
+        (torch.bfloat16, False, False, "gptq", False, False),
+        (torch.float16, False, False, None, False, False),
+        (torch.float32, False, False, None, False, True),
+        (torch.float32, False, True, None, False, False),
+        (torch.float32, True, False, None, False, False),
     ],
 )
 def test_streaming_uses_shared_native_projection_guard(
@@ -130,6 +133,7 @@ def test_streaming_uses_shared_native_projection_guard(
     head_dtype: torch.dtype | None,
     batch_invariant: bool,
     transformed_logits: bool,
+    quantization: str | None,
     eligible: bool,
     streaming: bool,
 ) -> None:
@@ -159,7 +163,7 @@ def test_streaming_uses_shared_native_projection_guard(
         worker = SimpleNamespace(
             vllm_config=engine_config(head_slice=16384),
             parallel_config=SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1),
-            model_config=SimpleNamespace(),
+            model_config=SimpleNamespace(quantization=quantization),
             model=model,
         )
         assert (eligible_head(worker) is not None) == eligible
