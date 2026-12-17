@@ -29,7 +29,6 @@ from benchmarks.beam_search.recall_diagnostics import (
     prompt_workload_digest,
     token_digest,
 )
-
 from benchmarks.beam_search.runtime_checks_npu import (
     verify_graph_execution,
     verify_npu_workers,
@@ -45,6 +44,7 @@ def _json_object(value: str) -> dict[str, object]:
     if not isinstance(parsed, dict):
         raise argparse.ArgumentTypeError("must be a JSON object")
     return parsed
+
 
 os.environ.setdefault("USE_TF", "0")
 logger = logging.getLogger(__name__)
