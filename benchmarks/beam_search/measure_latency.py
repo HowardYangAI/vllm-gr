@@ -363,12 +363,14 @@ def run_offline(args: argparse.Namespace, prompt: str, result: dict[str, Any]) -
         engine_args.update(gr=gr, attention_config={"backend": "CUSTOM"})
     if args.revision:
         engine_args["revision"] = args.revision
-    if args.quantization is not None:
-        engine_args["quantization"] = args.quantization
-        result["quantization"] = args.quantization
-    if args.quantization_config is not None:
-        engine_args["quantization_config"] = args.quantization_config
-        result["quantization_config"] = args.quantization_config
+    quantization = getattr(args, "quantization", None)
+    quantization_config = getattr(args, "quantization_config", None)
+    if quantization is not None:
+        engine_args["quantization"] = quantization
+        result["quantization"] = quantization
+    if quantization_config is not None:
+        engine_args["quantization_config"] = quantization_config
+        result["quantization_config"] = quantization_config
     params = BeamSearchParams(
         beam_width=args.beam_width,
         max_tokens=args.generated_steps + 2,

@@ -112,13 +112,17 @@ def create_engine_config(self, usage_context=None, headless=False):
         )
     else:
         effective_gr_config = load_gr_config()
-    if (
-        effective_gr_config.beam_max_width is not None
-        and getattr(native_args, "quantization", None) == "fp8"
-    ):
-        from vllm_gr.config.execution import validate_beam_quantization_options
+    quantization = getattr(native_args, "quantization", None)
+    if effective_gr_config.beam_max_width is not None:
+        from vllm_gr.config.execution import (
+            BEAM_ONLINE_FP8_QUANTIZATIONS,
+            validate_beam_quantization_options,
+        )
 
-        validate_beam_quantization_options("fp8", getattr(native_args, "quantization_config", None))
+        if quantization in BEAM_ONLINE_FP8_QUANTIZATIONS:
+            validate_beam_quantization_options(
+                quantization, getattr(native_args, "quantization_config", None)
+            )
     service = get_current_gr_platform()
     # Publish the worker's actual capability to the shared admission path.
     if service.requires_beam_only and not effective_gr_config.deployment.beam_only:

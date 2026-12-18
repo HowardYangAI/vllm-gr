@@ -159,7 +159,7 @@ def prepare_engine_settings(
         or None,
     )
     quantization_options = values.get("quantization_config")
-    if cfg.beam_max_width is not None and isinstance(quantization_options, Mapping):
+    if cfg.beam_max_width is not None and quantization_options is not None:
         from vllm_gr.config.execution import validate_beam_quantization_options
 
         validate_beam_quantization_options(values.get("quantization"), quantization_options)

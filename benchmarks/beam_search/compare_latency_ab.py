@@ -133,8 +133,15 @@ def artifact_workload_digest(
 
 
 def measured_cases(
-    root: Path, data: dict[str, Any], mode: str, measured_runs: int, input_len: int
+    root: Path,
+    mode: str,
+    measured_runs: int,
+    input_len: int,
+    *,
+    data: dict[str, Any] | None = None,
 ) -> dict[int, dict[str, Any]]:
+    if data is None:
+        data = read_json(root / f"{mode}.json")
     if data.get("mode") != mode or data.get("complete") is not True:
         raise ValueError(f"incomplete {mode} result in {root}")
     cases = data.get("cases")
@@ -235,20 +242,20 @@ def compare(base_root: Path, pr_root: Path, base_sha: str, pr_sha: str) -> tuple
     base_cases = [
         measured_cases(
             root,
-            offline[root],
             "offline",
             base_setup["measured_runs"],
             base_setup["input_tokens_including_sid_begin"],
+            data=offline[root],
         )
         for root in base_roots
     ]
     pr_cases = [
         measured_cases(
             root,
-            offline[root],
             "offline",
             base_setup["measured_runs"],
             base_setup["input_tokens_including_sid_begin"],
+            data=offline[root],
         )
         for root in pr_roots
     ]
