@@ -120,6 +120,28 @@ def test_quantized_runs_record_policy_and_gate_against_unquantized_baseline(
 
 
 @pytest.mark.l1  # type: ignore[misc]
+def test_recall_rejects_runs_with_different_quantization_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_repeated_results(tmp_path, monkeypatch)
+    for path in sorted(tmp_path.glob("runs/run-*/*/model_*_bw128_bs4_1000.json")):
+        metrics = json.loads(path.read_text(encoding="utf-8"))
+        metrics["engine_config"].update(
+            quantization="fp8_per_channel", quantization_config={"ignore": ["layer.0.*"]}
+        )
+        path.write_text(json.dumps(metrics), encoding="utf-8")
+
+    summarize(tmp_path, 3)
+
+    path = tmp_path / "runs" / "run-02" / "ad" / "model_ad_bw128_bs4_1000.json"
+    metrics = json.loads(path.read_text(encoding="utf-8"))
+    metrics["engine_config"]["quantization_config"] = {"ignore": ["layer.27.*"]}
+    path.write_text(json.dumps(metrics), encoding="utf-8")
+    with pytest.raises(ValueError, match="run 2/ad: graph, engine, or runtime profile differs"):
+        summarize(tmp_path, 3)
+
+
+@pytest.mark.l1  # type: ignore[misc]
 def test_recall_ignores_runtime_artifact_metadata_when_workload_is_unchanged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

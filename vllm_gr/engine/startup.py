@@ -158,10 +158,10 @@ def prepare_engine_settings(
         worker_decision_default=get_current_gr_platform(required=False).default_worker_decision
         or None,
     )
-    quantization_options = values.get("quantization_config")
-    if cfg.beam_max_width is not None and quantization_options is not None:
-        from vllm_gr.config.execution import validate_beam_quantization_options
+    quantization_config = values.get("quantization_config")
+    if cfg.beam_max_width is not None and quantization_config is not None:
+        from vllm_gr.config.execution import validate_beam_quantization_config
 
-        validate_beam_quantization_options(values.get("quantization"), quantization_options)
+        validate_beam_quantization_config(values.get("quantization"), quantization_config)
     values["additional_config"] = {**additional, GR_CONFIG_KEY: gr_config_to_mapping(cfg)}
     return values, host, port

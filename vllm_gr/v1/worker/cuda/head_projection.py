@@ -70,7 +70,7 @@ def eligible_head(
 
 
 def projection_accepts(hidden: torch.Tensor, weight_t: torch.Tensor) -> bool:
-    return bool(
+    return (
         hidden.ndim == 2
         and hidden.shape[0] > 0
         and hidden.shape[1] == weight_t.shape[0]

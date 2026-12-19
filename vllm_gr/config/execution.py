@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 BEAM_ONLINE_FP8_QUANTIZATIONS = frozenset({"fp8", "fp8_per_channel"})
 
 
-def validate_beam_quantization_options(quantization: str | None, quantization_config: Any) -> None:
+def validate_beam_quantization_config(quantization: str | None, quantization_config: Any) -> None:
     if quantization_config is None:
         return
     if quantization == "fp8":
@@ -107,6 +107,4 @@ def validate_gr_execution_runtime(config: Any) -> None:
             )
         if getattr(getattr(config, "quant_config", None), "is_checkpoint_fp8_serialized", False):
             raise ValueError("Beam requires an FP16 or BF16 checkpoint for online FP8 quantization")
-        validate_beam_quantization_options(
-            quantization, getattr(model, "quantization_config", None)
-        )
+        validate_beam_quantization_config(quantization, getattr(model, "quantization_config", None))

@@ -31,6 +31,7 @@ RECALL_BASELINES = {
     "npu": "beam_v1_recall_npu.json",
 }
 TASKS = ("video", "ad", "product", "label_cond", "interactive")
+QUANTIZATION_KEYS = ("quantization", "quantization_config")
 SHARED_KEYS = (
     "source_sha256",
     "sample_ids",
@@ -221,11 +222,10 @@ def _task_result(run_dir, task, device):
             "seed",
         )
     }
-    # Quantized measurements remain comparable to the unquantized calibration
-    # only after the runtime policy fields below are checked separately.
+    # Record quantization policy so repeated runs must use the same settings.
     policy.update(
         (key, metrics["engine_config"][key])
-        for key in ("quantization", "quantization_config")
+        for key in QUANTIZATION_KEYS
         if key in metrics["engine_config"]
     )
     graph_profile = metrics.get("graph_profile")
@@ -348,15 +348,15 @@ def recall_floors(baseline, candidate, *, keys=IDENTITY_KEYS, prefill_bucket_gri
         graph_profile = {**graph_profile, "prefill_bucket_grid": prefill_bucket_grid}
     baseline_policy = baseline.get("engine_policy")
     candidate_policy = candidate.get("engine_policy")
-    quantization_keys = {"quantization", "quantization_config"}
     if not isinstance(baseline_policy, dict) or not isinstance(candidate_policy, dict):
         raise ValueError("invalid B=4 1000-sample Recall baseline")
-    baseline_has_quantization = bool(quantization_keys & baseline_policy.keys())
+    # The baseline must stay unquantized; compare the remaining policy.
+    baseline_has_quantization = any(key in baseline_policy for key in QUANTIZATION_KEYS)
     comparable_baseline_policy = {
-        key: value for key, value in baseline_policy.items() if key not in quantization_keys
+        key: value for key, value in baseline_policy.items() if key not in QUANTIZATION_KEYS
     }
     comparable_candidate_policy = {
-        key: value for key, value in candidate_policy.items() if key not in quantization_keys
+        key: value for key, value in candidate_policy.items() if key not in QUANTIZATION_KEYS
     }
     if (
         baseline.get("schema_version") != 1

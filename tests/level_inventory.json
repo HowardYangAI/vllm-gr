@@ -26,6 +26,7 @@
     "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_graph_profile_comes_from_metrics_and_requires_b4_replay": "l1",
     "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_invalid_calibration_count_is_rejected": "l1",
     "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_quantized_runs_record_policy_and_gate_against_unquantized_baseline": "l1",
+    "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_recall_rejects_runs_with_different_quantization_config": "l1",
     "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_repeated_gate_rejects_changed_sample_identity": "l1",
     "tests/benchmarks/beam_search/test_compare_recall_baseline.py::test_ten_repeats_report_variation_and_confirm_task_specific_regression": "l1",
     "tests/benchmarks/beam_search/test_v1_gate_validation.py::test_catalog_rejects_invalid_or_empty_input_without_overwriting_output": "l1",

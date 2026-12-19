@@ -22,6 +22,7 @@ from pathlib import Path
 import regex as re
 from packaging.version import Version
 
+from benchmarks.beam_search.cli_utils import json_object
 from benchmarks.beam_search.compare_latency_ab import artifact_workload_digest
 from benchmarks.beam_search.recall_diagnostics import (
     model_file_manifest,
@@ -34,16 +35,6 @@ from benchmarks.beam_search.runtime_checks_npu import (
     verify_npu_workers,
 )
 from benchmarks.beam_search.sid_validation import validate_sid_tokens
-
-
-def _json_object(value: str) -> dict[str, object]:
-    try:
-        parsed = json.loads(value)
-    except json.JSONDecodeError as exc:
-        raise argparse.ArgumentTypeError(f"invalid JSON: {exc.msg}") from exc
-    if not isinstance(parsed, dict):
-        raise argparse.ArgumentTypeError("must be a JSON object")
-    return parsed
 
 
 os.environ.setdefault("USE_TF", "0")
@@ -386,7 +377,7 @@ def parse_args():
     parser.add_argument("--quantization", help="Native vLLM quantization method")
     parser.add_argument(
         "--quantization-config",
-        type=_json_object,
+        type=json_object,
         help="Native vLLM quantization_config JSON object",
     )
     parser.add_argument("--dataset-path", type=Path, required=True)
